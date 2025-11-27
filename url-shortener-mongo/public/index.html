@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mongo URL Shortener</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<h1>Mini Bitly - MongoDB</h1>
+
+<input id="url" placeholder="Enter long URL"/>
+<button onclick="shorten()">Shorten</button>
+<div id="result"></div>
+
+<h2>Check Clicks</h2>
+<input id="slug" placeholder="Enter short code"/>
+<button onclick="stats()">Stats</button>
+<p id="clicks"></p>
+
+<script>
+async function shorten() {
+  const url = document.getElementById("url").value
+  const res = await fetch("/api/shorten", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url })
+  })
+  const data = await res.json()
+  document.getElementById("result").innerHTML =
+    `<a href="${data.short}" target="_blank">${data.short}</a>`
+}
+
+async function stats() {
+  const code = document.getElementById("slug").value
+  const res = await fetch(`/api/stats?slug=${code}`)
+  const data = await res.json()
+  document.getElementById("clicks").innerText =
+    data.clicks != null ? `Clicks: ${data.clicks}` : "Invalid code"
+}
+</script>
+</body>
+</html>
